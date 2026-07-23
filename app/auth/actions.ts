@@ -57,6 +57,20 @@ export async function loginAction(formData: unknown) {
     };
   }
 
+  if (dbUser && dbUser.id !== "temp-session-id") {
+    try {
+      await prisma.auditLog.create({
+        data: {
+          userId: dbUser.id,
+          action: "USER_LOGIN",
+          details: `Successfully authenticated restaurant user profile: ${dbUser.email}`,
+        },
+      });
+    } catch (auditErr) {
+      console.error("Failed to write login audit log:", auditErr);
+    }
+  }
+
   return {
     success: true,
     user: {
@@ -114,6 +128,23 @@ export async function registerAction(formData: unknown) {
   } catch (err: unknown) {
     console.error("Prisma user creation error:", err);
     // User exists or Prisma sync error - Supabase user was created
+  }
+
+  try {
+    const dbUser = await prisma.user.findUnique({
+      where: { supabaseId: data.user.id },
+    });
+    if (dbUser) {
+      await prisma.auditLog.create({
+        data: {
+          userId: dbUser.id,
+          action: "USER_REGISTER",
+          details: `Created new user login profile with role: ${dbUser.role}`,
+        },
+      });
+    }
+  } catch (auditErr) {
+    console.error("Failed to write registration audit log:", auditErr);
   }
 
   return {

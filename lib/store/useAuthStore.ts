@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { Role } from "@prisma/client";
 
 /**
  * Represents the authenticated user profile state retrieved from database syncs.
@@ -8,7 +9,7 @@ export interface UserState {
   id: string;
   email: string;
   fullName: string;
-  role: string;
+  role: Role;
   avatarUrl?: string | null;
 }
 

@@ -17,9 +17,17 @@ export const loginSchema = z.object({
 
 export const registerSchema = z
   .object({
-    fullName: z.string().min(2, "Full name must be at least 2 characters"),
-    email: z.string().min(1, "Email is required").email("Invalid email address"),
-    phone: z.string().optional(),
+    fullName: z.string().trim().min(2, "Full name must be at least 2 characters"),
+    email: z.string().trim().min(1, "Email is required").email("Please enter a valid email address"),
+    phone: z
+      .string()
+      .trim()
+      .optional()
+      .or(z.literal(""))
+      .refine(
+        (val) => !val || /^\+?[0-9\s\-()]{7,20}$/.test(val),
+        { message: "Please enter a valid phone number" }
+      ),
     role: RoleEnum.default("RESTAURANT_OWNER"),
     password: z.string().min(6, "Password must be at least 6 characters"),
     confirmPassword: z.string().min(6, "Confirm password is required"),

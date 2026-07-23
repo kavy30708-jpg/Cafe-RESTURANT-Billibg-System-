@@ -6,6 +6,23 @@ import { loginSchema, registerSchema, forgotPasswordSchema } from "@/lib/validat
 import { redirect } from "next/navigation";
 import { Role } from "@prisma/client";
 
+function mapAuthError(message: string): string {
+  const msg = message.toLowerCase();
+  if (msg.includes("invalid login credentials")) {
+    return "The email or password you entered is incorrect. Please check your credentials and try again.";
+  }
+  if (msg.includes("email not confirmed")) {
+    return "Your email address has not been verified yet. Please check your inbox for the confirmation link.";
+  }
+  if (msg.includes("user already registered") || msg.includes("already exists")) {
+    return "An account with this email address has already been registered.";
+  }
+  if (msg.includes("rate limit")) {
+    return "Too many requests. Please wait a moment before trying again.";
+  }
+  return message;
+}
+
 export async function loginAction(formData: unknown) {
   const result = loginSchema.safeParse(formData);
 
@@ -22,7 +39,7 @@ export async function loginAction(formData: unknown) {
   });
 
   if (error) {
-    return { error: error.message };
+    return { error: mapAuthError(error.message) };
   }
 
   if (!data.user) {
@@ -91,7 +108,7 @@ export async function registerAction(formData: unknown) {
   });
 
   if (error) {
-    return { error: error.message };
+    return { error: mapAuthError(error.message) };
   }
 
   if (!data.user) {
@@ -136,7 +153,7 @@ export async function forgotPasswordAction(formData: unknown) {
   });
 
   if (error) {
-    return { error: error.message };
+    return { error: mapAuthError(error.message) };
   }
 
   return {

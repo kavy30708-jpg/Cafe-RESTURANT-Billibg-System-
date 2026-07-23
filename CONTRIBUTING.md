@@ -8,41 +8,37 @@ Welcome to the RestroMind AI development repository. This guide establishes the 
 
 The codebase is structured so work can be divided cleanly among 4 collaborators:
 
-### 👤 Collaborator 1: Authentication & Database
-* **Focus**: Security, user sessions, database schema, and server middleware.
+### 👤 Member 2: vaidikpatel178@gmail.com
+* **Branch**: `feature/auth-database`
 * **Responsibilities**:
   * Manage and sync the Prisma schema (`prisma/schema.prisma`).
   * Maintain Supabase client/server initializers (`lib/supabase/`).
   * Optimize authentication routes and session redirects in `middleware.ts`.
   * Ensure role-based security filters on all database queries.
-* **Working Branch**: `feature/auth-database`
 
-### 👤 Collaborator 2: Dashboard & UI Aesthetics
-* **Focus**: Client views, charts telemetry, animated overlays, and responsive wrappers.
+### 👤 Member 3: nishitprajapati171@gmail.com
+* **Branch**: `feature/dashboard-ui`
 * **Responsibilities**:
   * Maintain the root layout (`app/layout.tsx`) and global theme styles (`app/globals.css`).
   * Polish the main interactive dashboard (`app/dashboard/analytics-dashboard.tsx`).
   * Maintain Recharts components, metric cards, and responsive sidebar animations.
   * Optimize client-side render cycles to prevent page layout shifts.
-* **Working Branch**: `feature/dashboard-ui`
 
-### 👤 Collaborator 3: Restaurant, Branch, Category & Menu CRUD
-* **Focus**: Server actions, data validation, and asset indices.
+### 👤 Member 4: patelsubh2008@gmail.com
+* **Branch**: `feature/restaurant-crud`
 * **Responsibilities**:
   * Maintain server actions in `lib/actions/` (branch, category, menu items, profile, seed).
   * Build Zod form schema validations and handle API feedback states.
   * Polish form fields and action modals (Add/Edit/Delete dialogs).
   * Implement query filters, debounced searches, and lists pagination.
-* **Working Branch**: `feature/restaurant-crud`
 
-### 👤 Collaborator 4: Testing, Performance & Documentation
-* **Focus**: Validation tests, query speeds, audit logging, and deployment walkthroughs.
+### 👤 Owner: kavy30708-jpg
+* **Branches**: `main` & `feature/testing-performance`
 * **Responsibilities**:
   * Build unit tests and query validation suites.
   * Audit Prisma queries to consolidate reads and reduce database round-trips.
   * Maintain the audit logging helper (`lib/actions/audit.ts`) and logging tables.
-  * Maintain project documentation (`README.md`, `walkthrough.md`, `CONTRIBUTING.md`).
-* **Working Branch**: `feature/testing-performance`
+  * Oversee production merges, releases, and maintain project documentation.
 
 ---
 

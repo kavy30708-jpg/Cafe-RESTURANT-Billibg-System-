@@ -91,6 +91,12 @@ export async function registerAction(formData: unknown) {
   }
 
   const { email, password, fullName, phone, role } = result.data;
+
+  // Enforce security boundaries for database query safety
+  if (role === "SUPER_ADMIN") {
+    return { error: "Security Violation: Public registration is not permitted for the Super Admin role." };
+  }
+
   const supabase = await createClient();
 
   const { data, error } = await supabase.auth.signUp({

@@ -38,7 +38,7 @@ export const registerSchema = z
   });
 
 export const forgotPasswordSchema = z.object({
-  email: z.string().min(1, "Email is required").email("Invalid email address"),
+  email: z.string().trim().min(1, "Email is required").email("Please enter a valid email address"),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;

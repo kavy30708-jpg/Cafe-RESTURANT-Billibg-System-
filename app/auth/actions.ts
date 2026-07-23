@@ -29,20 +29,31 @@ export async function loginAction(formData: unknown) {
     return { error: "Authentication failed. User not found." };
   }
 
-  // Fetch or create user record in Prisma
-  let dbUser = await prisma.user.findUnique({
-    where: { supabaseId: data.user.id },
-  });
-
-  if (!dbUser) {
-    dbUser = await prisma.user.create({
-      data: {
-        supabaseId: data.user.id,
-        email: data.user.email || email,
-        fullName: (data.user.user_metadata?.full_name as string) || "Restaurant User",
-        role: Role.RESTAURANT_OWNER,
-      },
+  let dbUser;
+  try {
+    dbUser = await prisma.user.findUnique({
+      where: { supabaseId: data.user.id },
     });
+
+    if (!dbUser) {
+      dbUser = await prisma.user.create({
+        data: {
+          supabaseId: data.user.id,
+          email: data.user.email || email,
+          fullName: (data.user.user_metadata?.full_name as string) || "Restaurant User",
+          role: Role.RESTAURANT_OWNER,
+        },
+      });
+    }
+  } catch (dbError) {
+    console.error("Database user retrieval/sync failure during login:", dbError);
+    dbUser = {
+      id: "temp-session-id",
+      email: data.user.email || email,
+      fullName: (data.user.user_metadata?.full_name as string) || "Restaurant User",
+      role: Role.RESTAURANT_OWNER,
+      avatarUrl: null,
+    };
   }
 
   return {

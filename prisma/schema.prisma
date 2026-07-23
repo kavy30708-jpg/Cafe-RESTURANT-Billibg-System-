@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id               String       @id @default(uuid())
+  supabaseId       String       @unique
+  email            String       @unique
+  fullName         String
+  phone            String?
+  avatarUrl        String?
+  role             Role         @default(RESTAURANT_OWNER)
+  isActive         Boolean      @default(true)
+  managedBranchId  String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  auditLogs        AuditLog[]
+  ownedRestaurants Restaurant[] @relation("OwnerRestaurants")
+  managedBranch    Branch?      @relation("BranchManager", fields: [managedBranchId], references: [id])
+
+  @@index([email])
+  @@index([supabaseId])
+}
+
+model Restaurant {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  logoUrl     String?
+  description String?
+  
+  ownerId     String
+  owner       User     @relation("OwnerRestaurants", fields: [ownerId], references: [id], onDelete: Cascade)
+  
+  ownerName   String?
+  phone       String?
+  email       String?
+  gstNumber   String?
+  address     String?
+  openingTime String?  @default("09:00")
+  closingTime String?  @default("22:00")
+  currency    String?  @default("USD")
+  timezone    String?  @default("UTC")
+  
+  branches    Branch[]
+  categories  Category[]
+  menuItems   MenuItem[]
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([ownerId])
+}
+
+model Branch {
+  id           String     @id @default(uuid())
+  name         String
+  address      String?
+  phone        String?
+  city         String?
+  state        String?
+  zipCode      String?
+  country      String?
+  isActive     Boolean    @default(true)
+  
+  restaurantId String
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  managers     User[]     @relation("BranchManager")
+
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([restaurantId])
+}
+
+model Category {
+  id           String      @id @default(uuid())
+  name         String
+  description  String?
+  imageUrl     String?
+  isActive     Boolean     @default(true)
+  
+  restaurantId String
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  
+  menuItems    MenuItem[]
+
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([restaurantId])
+}
+
+model MenuItem {
+  id              String      @id @default(uuid())
+  name            String
+  description     String?
+  imageUrl        String?
+  price           Float
+  discount        Float       @default(0)
+  tax             Float       @default(0)
+  prepTime        Int         @default(15)
+  isAvailable     Boolean     @default(true)
+  isFeatured      Boolean     @default(false)
+  isVeg           Boolean     @default(true)
+  spicyLevel      String      @default("MEDIUM") // "LOW", "MEDIUM", "HIGH", "EXTRA_SPICY"
+  
+  categoryId      String
+  category        Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  
+  restaurantId    String
+  restaurant      Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([categoryId])
+  @@index([restaurantId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String
+  action    String
+  details   String?
+  ipAddress String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+enum Role {
+  SUPER_ADMIN
+  RESTAURANT_OWNER
+  BRANCH_MANAGER
+  POS_OPERATOR
+  KITCHEN_STAFF
+  WAITER
+  CUSTOMER
+}

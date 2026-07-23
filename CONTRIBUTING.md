@@ -68,41 +68,41 @@ gitGraph
   merge feature/testing-performance
 ```
 
-### Git Steps for Team Members:
+---
 
-1. **Clone the Repository**:
-   ```bash
-   git clone <repository-url>
-   cd restromind-ai
-   ```
+## 3. Collaboration & Branch Rules
 
-2. **Checkout Your Assigned Branch**:
+1. **Protect Main**: The `main` branch holds the stable production build. Direct pushes to `main` are restricted. All development must take place on the assigned feature branches.
+2. **Synchronize Main**: Before coding a new change, ensure your feature branch is synced with `main`:
    ```bash
-   # Sync remote branches
-   git fetch origin
-   
-   # Checkout your feature branch
+   git checkout main
+   git pull origin main
    git checkout <your-feature-branch>
+   git merge main
    ```
+3. **Resolve Conflicts Locally**: Merge conflicts must be resolved locally on your feature branch before submitting a Pull Request.
 
-3. **Local Setup & Development**:
-   Create a `.env.local` containing your credentials (never commit this file). Run:
-   ```bash
-   npm install
-   npx prisma generate
-   npm run dev
-   ```
+---
 
-4. **Committing Changes**:
-   Write descriptive commit messages in imperative mood:
-   ```bash
-   git add .
-   git commit -m "feat: optimize metrics parallel query batching"
-   git push origin <your-feature-branch>
-   ```
+## 4. Commit Message Guidelines
 
-5. **Submitting Pull Requests (PRs)**:
-   * Push your branch to GitHub.
-   * Open a PR targeting the `main` branch.
-   * Assign at least one peer team member to review.
-   * Confirm that the GitHub Actions build pipeline passes with zero warnings.
+We use clear prefixes for commit messages to keep our history scannable:
+
+* `feat: ...` -> Introducing a new component or CRUD handler.
+* `fix: ...` -> Resolving a bug, syntax warnings, or linter warnings.
+* `docs: ...` -> Documentation updates (README, walkthrough, guides).
+* `style: ...` -> Formatting changes, CSS alignments, theme colors (no logic change).
+* `perf: ...` -> Query optimizations or React memoizations.
+
+Example:
+```bash
+git commit -m "feat: integrate interactive charts to dashboard analytics"
+```
+
+---
+
+## 5. Pull Request Protocols
+
+* **Local Verification**: You must run `npm run build` and `npm run lint` locally before submitting a PR.
+* **Template Compliance**: Complete all sections of the `pull_request_template.md` (e.g. description, checklist, manual verification steps).
+* **Code Review**: PRs must be reviewed and approved by the Repository Owner (`kavy30708-jpg`) before merging into `main`.

@@ -119,10 +119,10 @@ export async function registerAction(formData: unknown) {
     return { error: "Registration failed. Please try again." };
   }
 
-  // Sync user creation with Prisma ORM
+  // Sync user creation with Prisma ORM & log audit in a single block
   try {
     const dbRole = (role as Role) || Role.RESTAURANT_OWNER;
-    await prisma.user.create({
+    const dbUser = await prisma.user.create({
       data: {
         supabaseId: data.user.id,
         email,
@@ -131,26 +131,16 @@ export async function registerAction(formData: unknown) {
         role: dbRole,
       },
     });
-  } catch (err: unknown) {
-    console.error("Prisma user creation error:", err);
-    // User exists or Prisma sync error - Supabase user was created
-  }
 
-  try {
-    const dbUser = await prisma.user.findUnique({
-      where: { supabaseId: data.user.id },
+    await prisma.auditLog.create({
+      data: {
+        userId: dbUser.id,
+        action: "USER_REGISTER",
+        details: `Created new user login profile with role: ${dbUser.role}`,
+      },
     });
-    if (dbUser) {
-      await prisma.auditLog.create({
-        data: {
-          userId: dbUser.id,
-          action: "USER_REGISTER",
-          details: `Created new user login profile with role: ${dbUser.role}`,
-        },
-      });
-    }
-  } catch (auditErr) {
-    console.error("Failed to write registration audit log:", auditErr);
+  } catch (err: unknown) {
+    console.error("Prisma sync or audit logging error during registration:", err);
   }
 
   return {

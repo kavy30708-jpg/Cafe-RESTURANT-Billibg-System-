@@ -14,12 +14,14 @@ import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { Utensils, Lock, Mail, ArrowRight, Loader2, Sparkles } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 export default function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
   const setUser = useAuthStore((state) => state.setUser);
+  const searchParams = useSearchParams();
+  const nextUrl = searchParams.get("next") || "/dashboard";
 
   const {
     register,
@@ -42,7 +44,7 @@ export default function LoginPage() {
       } else if (response.success && response.user) {
         setUser(response.user);
         toast.success("Welcome back to RestroMind AI!");
-        router.push("/dashboard");
+        router.push(nextUrl);
         router.refresh();
       }
     } catch (err) {

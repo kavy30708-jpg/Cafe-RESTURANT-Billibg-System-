@@ -95,6 +95,7 @@ export default function LoginPage() {
                     type="email"
                     placeholder="owner@restaurant.com"
                     className="pl-10"
+                    disabled={isSubmitting}
                     {...register("email")}
                   />
                 </div>
@@ -120,6 +121,7 @@ export default function LoginPage() {
                     type="password"
                     placeholder="••••••••"
                     className="pl-10"
+                    disabled={isSubmitting}
                     {...register("password")}
                   />
                 </div>

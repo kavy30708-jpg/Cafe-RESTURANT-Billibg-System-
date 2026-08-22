@@ -1,0 +1,377 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id               String       @id @default(uuid())
+  supabaseId       String       @unique
+  email            String       @unique
+  fullName         String
+  phone            String?
+  avatarUrl        String?
+  role             Role         @default(RESTAURANT_OWNER)
+  isActive         Boolean      @default(true)
+  managedBranchId  String?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+  auditLogs        AuditLog[]
+  ownedRestaurants Restaurant[] @relation("OwnerRestaurants")
+  managedBranch    Branch?      @relation("BranchManager", fields: [managedBranchId], references: [id])
+
+  @@index([email])
+  @@index([supabaseId])
+}
+
+model Restaurant {
+  id          String     @id @default(uuid())
+  name        String
+  slug        String     @unique
+  logoUrl     String?
+  description String?
+  ownerId     String
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  address     String?
+  closingTime String?    @default("23:00")
+  currency    String?    @default("INR")
+  email       String?
+  gstNumber   String?
+  openingTime String?    @default("11:00")
+  ownerName   String?
+  phone       String?
+  timezone    String?    @default("Asia/Kolkata")
+  branches    Branch[]
+  categories  Category[]
+  menuItems   MenuItem[]
+  tables      DiningTable[]
+  orders      Order[]
+  suppliers         Supplier[]
+  stockItems        StockItem[]
+  stockTransactions StockTransaction[]
+  recipes           Recipe[]
+  owner       User       @relation("OwnerRestaurants", fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+}
+
+model Branch {
+  id           String        @id @default(uuid())
+  name         String
+  address      String?
+  phone        String?
+  city         String?
+  state        String?
+  zipCode      String?
+  country      String?
+  isActive     Boolean       @default(true)
+  restaurantId String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  restaurant   Restaurant    @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  managers     User[]        @relation("BranchManager")
+  tables       DiningTable[]
+  orders       Order[]
+  suppliers         Supplier[]
+  stockItems        StockItem[]
+  stockTransactions StockTransaction[]
+  recipes           Recipe[]
+
+  @@index([restaurantId])
+  @@index([restaurantId, isActive])
+  @@index([restaurantId, createdAt])
+}
+
+model Category {
+  id           String     @id @default(uuid())
+  name         String
+  description  String?
+  imageUrl     String?
+  isActive     Boolean    @default(true)
+  restaurantId String
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  menuItems    MenuItem[]
+
+  @@index([restaurantId])
+  @@index([restaurantId, isActive])
+  @@index([restaurantId, createdAt])
+}
+
+model MenuItem {
+  id           String      @id @default(uuid())
+  name         String
+  description  String?
+  imageUrl     String?
+  price        Float
+  discount     Float       @default(0)
+  tax          Float       @default(0)
+  prepTime     Int         @default(15)
+  isAvailable  Boolean     @default(true)
+  isFeatured   Boolean     @default(false)
+  isVeg        Boolean     @default(true)
+  spicyLevel   String      @default("MEDIUM")
+  categoryId   String
+  restaurantId String
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  category     Category    @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  orderItems   OrderItem[]
+  recipes      Recipe[]
+
+  @@index([categoryId])
+  @@index([restaurantId])
+  @@index([restaurantId, isAvailable])
+  @@index([restaurantId, categoryId])
+  @@index([restaurantId, isVeg])
+  @@index([restaurantId, isFeatured])
+  @@index([restaurantId, price])
+  @@index([restaurantId, createdAt])
+}
+
+model DiningTable {
+  id           String     @id @default(uuid())
+  tableNumber  String
+  restaurantId String
+  branchId     String
+  qrToken      String?    @unique
+  isActive     Boolean    @default(true)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  branch       Branch     @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  orders       Order[]
+
+  @@index([restaurantId])
+  @@index([branchId])
+  @@index([restaurantId, branchId])
+  @@index([restaurantId, branchId, isActive])
+}
+
+model Order {
+  id             String      @id @default(uuid())
+  orderNumber    String
+  restaurantId   String
+  branchId       String
+  tableId        String?
+  tableNumber    String?
+  customerId     String?
+  customerName   String?
+  customerPhone  String?
+  status         OrderStatus @default(PENDING)
+  subtotal       Float?      @default(0)
+  taxAmount      Float?      @default(0)
+  discountAmount Float?      @default(0)
+  totalAmount    Float       @default(0)
+  paymentMethod  String?
+  paidAt         DateTime?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  restaurant     Restaurant  @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  branch         Branch      @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  table          DiningTable? @relation(fields: [tableId], references: [id], onDelete: SetNull)
+  items          OrderItem[]
+  stockTransactions StockTransaction[]
+
+  @@index([restaurantId])
+  @@index([branchId])
+  @@index([tableId])
+  @@index([customerId])
+  @@index([status])
+  @@index([restaurantId, status])
+  @@index([restaurantId, branchId, status])
+  @@index([restaurantId, createdAt])
+  @@index([restaurantId, branchId, tableId, status])
+  @@index([restaurantId, branchId, status, updatedAt])
+  @@index([restaurantId, branchId, paidAt])
+  @@index([customerId, createdAt])
+}
+
+model OrderItem {
+  id         String   @id @default(uuid())
+  orderId    String
+  menuItemId String
+  name       String
+  price      Float
+  quantity   Int      @default(1)
+  createdAt  DateTime @default(now())
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([menuItemId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String
+  action    String
+  details   String?
+  ipAddress String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([userId, createdAt])
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  READY
+  SERVED
+  BILL_PENDING
+  PAID
+  COMPLETED
+  CANCELLED
+}
+
+enum Role {
+  SUPER_ADMIN
+  RESTAURANT_OWNER
+  BRANCH_MANAGER
+  POS_OPERATOR
+  KITCHEN_STAFF
+  WAITER
+  CUSTOMER
+}
+
+enum StockTransactionType {
+  STOCK_IN
+  STOCK_OUT
+}
+
+enum StockTransactionReason {
+  PURCHASE_IN
+  KITCHEN_USAGE
+  WASTAGE
+  DAMAGED
+  EXPIRED
+  MANUAL_ADJUSTMENT
+}
+
+model Supplier {
+  id                String             @id @default(uuid())
+  name              String
+  company           String?
+  mobile            String
+  address           String?
+  itemsSupplied     String?
+  restaurantId      String
+  branchId          String
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  restaurant        Restaurant         @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  branch            Branch             @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  stockItems        StockItem[]
+  stockTransactions StockTransaction[]
+
+  @@index([restaurantId])
+  @@index([branchId])
+  @@index([restaurantId, branchId])
+}
+
+model StockItem {
+  id                 String             @id @default(uuid())
+  name               String
+  category           String             @default("General")
+  unit               String             @default("kg")
+  currentQuantity    Float              @default(0)
+  minQuantity        Float              @default(0)
+  purchasePrice      Float              @default(0)
+  expiryDate         DateTime?
+  supplierId         String?
+  restaurantId       String
+  branchId           String
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  restaurant         Restaurant         @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  branch             Branch             @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  supplier           Supplier?          @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  transactions       StockTransaction[]
+  recipeIngredients  RecipeIngredient[]
+
+  @@index([restaurantId])
+  @@index([branchId])
+  @@index([restaurantId, branchId])
+  @@index([supplierId])
+  @@index([restaurantId, branchId, currentQuantity])
+  @@index([restaurantId, branchId, category])
+}
+
+model StockTransaction {
+  id             String                 @id @default(uuid())
+  restaurantId   String
+  branchId       String
+  stockItemId    String
+  supplierId     String?
+  orderId        String?
+  type           StockTransactionType
+  reason         StockTransactionReason
+  quantity       Float
+  quantityBefore Float
+  quantityAfter  Float
+  purchasePrice  Float?
+  invoiceNumber  String?
+  notes          String?
+  userName       String?
+  createdAt      DateTime               @default(now())
+  restaurant     Restaurant             @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  branch         Branch                 @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  stockItem      StockItem              @relation(fields: [stockItemId], references: [id], onDelete: Cascade)
+  supplier       Supplier?              @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  order          Order?                 @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([restaurantId])
+  @@index([branchId])
+  @@index([stockItemId])
+  @@index([supplierId])
+  @@index([orderId])
+  @@index([restaurantId, branchId])
+  @@index([restaurantId, branchId, createdAt])
+  @@index([restaurantId, branchId, type, createdAt])
+  @@index([restaurantId, branchId, reason])
+}
+
+model Recipe {
+  id           String             @id @default(uuid())
+  restaurantId String
+  branchId     String
+  menuItemId   String
+  name         String?
+  description  String?
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  restaurant   Restaurant         @relation(fields: [restaurantId], references: [id], onDelete: Cascade)
+  branch       Branch             @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  menuItem     MenuItem           @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  ingredients  RecipeIngredient[]
+
+  @@index([restaurantId])
+  @@index([branchId])
+  @@index([menuItemId])
+  @@index([restaurantId, branchId])
+  @@index([restaurantId, branchId, menuItemId])
+}
+
+model RecipeIngredient {
+  id          String    @id @default(uuid())
+  recipeId    String
+  stockItemId String
+  quantity    Float
+  unit        String    @default("kg")
+  recipe      Recipe    @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  stockItem   StockItem @relation(fields: [stockItemId], references: [id], onDelete: Cascade)
+
+  @@index([recipeId])
+  @@index([stockItemId])
+}
+

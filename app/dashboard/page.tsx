@@ -1,9 +1,9 @@
 import React from "react";
-import { getDashboardAnalytics } from "@/lib/actions/analytics";
+import { getDashboardAnalytics } from "@/lib/validations/actions/analytics";
 import { getActiveRestaurant } from "@/lib/restaurant";
 import { redirect } from "next/navigation";
 import AnalyticsDashboard from "./analytics-dashboard";
-import { seedDemoData } from "@/lib/actions/seed";
+import { seedDemoData } from "@/lib/validations/actions/seed";
 
 export default async function DashboardPage() {
   const restaurant = await getActiveRestaurant();
@@ -23,11 +23,12 @@ export default async function DashboardPage() {
 
   return (
     <AnalyticsDashboard
-      restaurantName={restaurant.name}
+      restaurant={restaurant}
       metrics={analytics.metrics}
       categoryData={analytics.categoryData}
       priceData={analytics.priceData}
       recentLogs={analytics.recentLogs as any}
+      topSellingFood={analytics.topSellingFood}
     />
   );
 }

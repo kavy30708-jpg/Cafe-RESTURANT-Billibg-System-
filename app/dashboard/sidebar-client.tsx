@@ -5,7 +5,28 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { logoutAction } from "@/app/auth/actions";
 import { Button } from "@/components/ui/button";
-import { Store, MapPin, Tag, Utensils, LayoutDashboard, LogOut, Menu, X, ChevronRight, User } from "lucide-react";
+import {
+  Store,
+  MapPin,
+  Tag,
+  Utensils,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  X,
+  ChevronRight,
+  User,
+  Search,
+  Box,
+  Truck,
+  Users,
+  ShoppingCart,
+  Receipt,
+  LayoutGrid,
+  Calendar,
+  UserCheck,
+  BarChart3,
+} from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface SidebarLinkProps {
@@ -19,21 +40,27 @@ interface SidebarLinkProps {
 function SidebarLink({ href, icon, label, active, onClick }: SidebarLinkProps) {
   return (
     <Link href={href} onClick={onClick} className="relative group">
-      <span className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 ${
-        active 
-          ? "text-white bg-purple-500/10 border border-purple-500/20 shadow-md" 
-          : "text-zinc-400 hover:text-white hover:bg-white/5 border border-transparent"
-      }`}>
+      <span
+        className={`flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-semibold transition-all duration-200 ${
+          active
+            ? "text-white bg-purple-500/10 border border-purple-500/20 shadow-md"
+            : "text-zinc-400 hover:text-white hover:bg-white/5 border border-transparent"
+        }`}
+      >
         {icon}
-        <span className="flex-grow">{label}</span>
+        <span className="flex-grow truncate">{label}</span>
         {active && (
           <motion.div
             layoutId="active-indicator"
-            className="absolute left-0 w-1 h-6 bg-purple-500 rounded-r-md"
+            className="absolute left-0 w-1 h-5 bg-purple-500 rounded-r-md"
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
           />
         )}
-        <ChevronRight className={`h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity ${active ? "text-purple-400" : "text-zinc-500"}`} />
+        <ChevronRight
+          className={`h-3.5 w-3.5 opacity-0 group-hover:opacity-100 transition-opacity ${
+            active ? "text-purple-400" : "text-zinc-500"
+          }`}
+        />
       </span>
     </Link>
   );
@@ -58,11 +85,21 @@ export default function SidebarClient({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
-    { href: "/dashboard", label: "Dashboard", icon: <LayoutDashboard className="h-4.5 w-4.5" /> },
-    { href: "/dashboard/profile", label: "Restaurant Profile", icon: <Store className="h-4.5 w-4.5" /> },
-    { href: "/dashboard/branches", label: "Branch Management", icon: <MapPin className="h-4.5 w-4.5" /> },
-    { href: "/dashboard/categories", label: "Menu Categories", icon: <Tag className="h-4.5 w-4.5" /> },
-    { href: "/dashboard/menu", label: "Menu Items", icon: <Utensils className="h-4.5 w-4.5" /> },
+    { href: "/dashboard", label: "Dashboard", icon: <LayoutDashboard className="h-4 w-4 text-purple-400" /> },
+    { href: "/dashboard/search", label: "Global Finder", icon: <Search className="h-4 w-4 text-indigo-400" /> },
+    { href: "/dashboard/orders", label: "Order Management", icon: <ShoppingCart className="h-4 w-4 text-emerald-400" /> },
+    { href: "/dashboard/billing", label: "POS Billing System", icon: <Receipt className="h-4 w-4 text-teal-400" /> },
+    { href: "/dashboard/inventory", label: "Inventory Stock", icon: <Box className="h-4 w-4 text-amber-400" /> },
+    { href: "/dashboard/suppliers", label: "Suppliers", icon: <Truck className="h-4 w-4 text-blue-400" /> },
+    { href: "/dashboard/customers", label: "Customer Directory", icon: <Users className="h-4 w-4 text-pink-400" /> },
+    { href: "/dashboard/tables", label: "Table Layout", icon: <LayoutGrid className="h-4 w-4 text-cyan-400" /> },
+    { href: "/dashboard/reservations", label: "Reservations", icon: <Calendar className="h-4 w-4 text-purple-400" /> },
+    { href: "/dashboard/employees", label: "Employees & Staff", icon: <UserCheck className="h-4 w-4 text-emerald-400" /> },
+    { href: "/dashboard/reports", label: "Financial Reports", icon: <BarChart3 className="h-4 w-4 text-indigo-400" /> },
+    { href: "/dashboard/menu", label: "Menu Items", icon: <Utensils className="h-4 w-4 text-amber-400" /> },
+    { href: "/dashboard/categories", label: "Categories", icon: <Tag className="h-4 w-4 text-blue-400" /> },
+    { href: "/dashboard/branches", label: "Branches", icon: <MapPin className="h-4 w-4 text-pink-400" /> },
+    { href: "/dashboard/profile", label: "Brand Settings", icon: <Store className="h-4 w-4 text-cyan-400" /> },
   ];
 
   return (
@@ -108,7 +145,7 @@ export default function SidebarClient({
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
               transition={{ type: "spring", damping: 25, stiffness: 200 }}
-              className="md:hidden fixed top-0 bottom-0 left-0 w-72 bg-zinc-950 border-r border-white/5 p-6 z-50 flex flex-col justify-between"
+              className="md:hidden fixed top-0 bottom-0 left-0 w-72 bg-zinc-950 border-r border-white/5 p-6 z-50 flex flex-col justify-between overflow-y-auto"
             >
               <div className="space-y-6">
                 <div className="flex items-center gap-2.5 border-b border-white/5 pb-4">
@@ -126,7 +163,7 @@ export default function SidebarClient({
                   </div>
                 </div>
 
-                <nav className="flex flex-col gap-1.5">
+                <nav className="flex flex-col gap-1">
                   {navLinks.map((link) => (
                     <SidebarLink
                       key={link.href}
@@ -163,10 +200,10 @@ export default function SidebarClient({
       </AnimatePresence>
 
       {/* Desktop Left Sidebar */}
-      <aside className="hidden md:flex flex-col justify-between w-64 bg-zinc-950 border-r border-white/5 p-6 fixed h-screen overflow-y-auto z-30">
-        <div className="space-y-6">
+      <aside className="hidden md:flex flex-col justify-between w-64 bg-zinc-950 border-r border-white/5 p-5 fixed h-screen overflow-y-auto z-30">
+        <div className="space-y-5">
           {/* Logo and Brand */}
-          <div className="flex items-center gap-3 pb-5 border-b border-white/5">
+          <div className="flex items-center gap-3 pb-4 border-b border-white/5">
             {logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={logoUrl} alt="Logo" className="h-9 w-9 rounded-xl object-cover border border-white/10 shadow-lg shadow-purple-500/5" />
@@ -183,8 +220,8 @@ export default function SidebarClient({
             </div>
           </div>
 
-          {/* Links */}
-          <nav className="flex flex-col gap-1.5">
+          {/* Navigation Links */}
+          <nav className="flex flex-col gap-1">
             {navLinks.map((link) => (
               <SidebarLink
                 key={link.href}
@@ -198,10 +235,10 @@ export default function SidebarClient({
         </div>
 
         {/* Footer User Info & Sign Out */}
-        <div className="border-t border-white/5 pt-4 space-y-4">
+        <div className="border-t border-white/5 pt-3 space-y-3 mt-4">
           <div className="flex items-center gap-2.5 px-3 py-1">
             <div className="h-8 w-8 rounded-full bg-zinc-900 border border-white/10 flex items-center justify-center shrink-0">
-              <User className="h-4.5 w-4.5 text-zinc-400" />
+              <User className="h-4 w-4 text-zinc-400" />
             </div>
             <div className="flex flex-col truncate">
               <span className="text-xs font-semibold text-zinc-200 truncate">{ownerName}</span>
@@ -210,8 +247,8 @@ export default function SidebarClient({
           </div>
 
           <form action={logoutAction}>
-            <Button type="submit" variant="ghost" className="w-full text-zinc-400 hover:text-red-400 justify-start hover:bg-red-500/10 rounded-xl">
-              <LogOut className="mr-2 h-4.5 w-4.5" /> Sign Out
+            <Button type="submit" variant="ghost" className="w-full text-zinc-400 hover:text-red-400 justify-start hover:bg-red-500/10 rounded-xl h-9 text-xs">
+              <LogOut className="mr-2 h-4 w-4" /> Sign Out
             </Button>
           </form>
         </div>

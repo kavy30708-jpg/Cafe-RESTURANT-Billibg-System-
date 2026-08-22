@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { createClient } from "@/lib/supabase/server";
+import { cache } from "react";
 
-export async function getActiveRestaurant() {
+export const getActiveRestaurant = cache(async () => {
   try {
     const supabase = await createClient();
     const {
@@ -45,4 +46,4 @@ export async function getActiveRestaurant() {
     console.error("Prisma error in getActiveRestaurant:", error);
     return null;
   }
-}
+});

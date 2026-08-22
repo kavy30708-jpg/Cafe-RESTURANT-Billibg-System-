@@ -1,13 +1,13 @@
 "use client";
 
 import React, { useState, useEffect, useTransition } from "react";
-import { getCategories, createCategory, updateCategory, deleteCategory, toggleCategoryStatus } from "@/lib/actions/category";
+import { getCategories, createCategory, updateCategory, deleteCategory, toggleCategoryStatus } from "@/lib/validations/actions/category";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Switch, Dialog } from "@/components/ui/ui-helpers";
+import { Switch, Dialog, Select } from "@/components/ui/ui-helpers";
 import { toast } from "sonner";
-import { Plus, Search, Edit2, Trash2, Tag, Loader2, Upload, AlertCircle, FileText, Sparkles } from "lucide-react";
+import { Plus, Search, Edit2, Trash2, Tag, Loader2, Upload, AlertCircle, FileText, Sparkles, ArrowLeft, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
 interface Category {
@@ -20,11 +20,18 @@ interface Category {
 
 interface CategoryListProps {
   initialCategories: Category[];
+  initialTotal: number;
 }
 
-export default function CategoryList({ initialCategories }: CategoryListProps) {
+export default function CategoryList({ initialCategories, initialTotal }: CategoryListProps) {
   const [categories, setCategories] = useState<Category[]>(initialCategories);
+  const [total, setTotal] = useState(initialTotal);
   const [search, setSearch] = useState("");
+  const [filterActive, setFilterActive] = useState("all");
+  const [sortBy, setSortBy] = useState("createdAt-desc");
+  const [page, setPage] = useState(1);
+  const limit = 8;
+
   const [isPending, startTransition] = useTransition();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -44,13 +51,14 @@ export default function CategoryList({ initialCategories }: CategoryListProps) {
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
       startTransition(async () => {
-        const res = await getCategories(search);
-        setCategories(res as any);
+        const res = await getCategories(search, filterActive, page, limit, sortBy);
+        setCategories(res.categories as any);
+        setTotal(res.total);
       });
     }, 300);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [search]);
+  }, [search, filterActive, page, sortBy]);
 
   const handleOpenCreate = () => {
     setSelectedCategory(null);
@@ -184,13 +192,47 @@ export default function CategoryList({ initialCategories }: CategoryListProps) {
       </div>
 
       {/* Filter and Search */}
-      <div className="flex items-center w-full max-w-md relative glass-input rounded-xl border border-white/5 bg-zinc-900/50">
-        <Search className="absolute left-3.5 h-4 w-4 text-zinc-500" />
-        <Input
-          placeholder="Search categories..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pl-10 bg-transparent border-none text-white focus-visible:ring-0 focus-visible:ring-offset-0 placeholder-zinc-600 w-full text-xs h-10"
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
+        {/* Search */}
+        <div className="flex items-center relative glass-input rounded-xl border border-white/5 bg-zinc-900/50">
+          <Search className="absolute left-3.5 h-4 w-4 text-zinc-500" />
+          <Input
+            placeholder="Search categories..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            className="pl-10 bg-transparent border-none text-white focus-visible:ring-0 focus-visible:ring-offset-0 placeholder-zinc-600 w-full text-xs h-10"
+          />
+        </div>
+
+        {/* Status Filter */}
+        <Select
+          value={filterActive}
+          onValueChange={(val) => {
+            setFilterActive(val);
+            setPage(1);
+          }}
+          options={[
+            { value: "all", label: "All Statuses" },
+            { value: "true", label: "Active Categories" },
+            { value: "false", label: "Inactive Categories" },
+          ]}
+        />
+
+        {/* Sort Filter */}
+        <Select
+          value={sortBy}
+          onValueChange={(val) => {
+            setSortBy(val);
+            setPage(1);
+          }}
+          options={[
+            { value: "createdAt-desc", label: "Sort: Newest" },
+            { value: "name-asc", label: "Sort: Name (A-Z)" },
+            { value: "name-desc", label: "Sort: Name (Z-A)" },
+          ]}
         />
       </div>
 
@@ -292,6 +334,39 @@ export default function CategoryList({ initialCategories }: CategoryListProps) {
           </AnimatePresence>
         </motion.div>
       )}
+
+      {/* Pagination */}
+      {(() => {
+        const totalPages = Math.ceil(total / limit) || 1;
+        if (totalPages <= 1) return null;
+        return (
+          <div className="glass-card rounded-2xl border border-white/5 px-6 py-4 flex items-center justify-between bg-zinc-950/20 mt-6">
+            <span className="text-[10px] text-zinc-500 font-medium">
+              Showing page {page} of {totalPages} &bull; {total} categories total
+            </span>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => p - 1)}
+                className="border-white/5 text-white hover:bg-white/5 disabled:opacity-30 rounded-lg text-xs"
+              >
+                <ArrowLeft className="h-3.5 w-3.5 mr-1" /> Prev
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => p + 1)}
+                className="border-white/5 text-white hover:bg-white/5 disabled:opacity-30 rounded-lg text-xs"
+              >
+                Next <ArrowRight className="h-3.5 w-3.5 ml-1" />
+              </Button>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Add / Edit Dialog */}
       <Dialog

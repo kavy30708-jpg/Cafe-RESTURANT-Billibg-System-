@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useTransition } from "react";
-import { getMenuItems, createMenuItem, updateMenuItem, deleteMenuItem, toggleMenuItemAvailability, toggleMenuItemFeatured } from "@/lib/actions/menu";
+import { getMenuItems, createMenuItem, updateMenuItem, deleteMenuItem, toggleMenuItemAvailability, toggleMenuItemFeatured } from "@/lib/validations/actions/menu";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -54,6 +54,7 @@ export default function MenuList({ initialItems, initialTotal, categories }: Men
   const [filterCategory, setFilterCategory] = useState("all");
   const [filterVeg, setFilterVeg] = useState("all");
   const [filterAvailable, setFilterAvailable] = useState("all");
+  const [sortBy, setSortBy] = useState("createdAt-desc");
   const [page, setPage] = useState(1);
   const limit = 6;
 
@@ -84,14 +85,14 @@ export default function MenuList({ initialItems, initialTotal, categories }: Men
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
       startTransition(async () => {
-        const res = await getMenuItems(search, filterCategory, filterVeg, filterAvailable, page, limit);
+        const res = await getMenuItems(search, filterCategory, filterVeg, filterAvailable, page, limit, sortBy);
         setItems(res.menuItems as any);
         setTotal(res.total);
       });
     }, 300);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [search, filterCategory, filterVeg, filterAvailable, page]);
+  }, [search, filterCategory, filterVeg, filterAvailable, page, sortBy]);
 
   const handleOpenCreate = () => {
     setSelectedItem(null);
@@ -244,11 +245,11 @@ export default function MenuList({ initialItems, initialTotal, categories }: Men
     }
   };
 
-  const categoryOptions = categories.map((c) => ({ value: c.id, label: c.name }));
-  const filterCategoryOptions = [
+  const categoryOptions = React.useMemo(() => categories.map((c) => ({ value: c.id, label: c.name })), [categories]);
+  const filterCategoryOptions = React.useMemo(() => [
     { value: "all", label: "All Categories" },
     ...categories.map((c) => ({ value: c.id, label: c.name })),
-  ];
+  ], [categories]);
 
   const vegOptions = [
     { value: "all", label: "All Food Types" },
@@ -307,7 +308,7 @@ export default function MenuList({ initialItems, initialTotal, categories }: Men
       )}
 
       {/* Filter and Search Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 w-full">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4 w-full">
         {/* Search */}
         <div className="flex items-center relative glass-input rounded-xl border border-white/5 bg-zinc-900/50">
           <Search className="absolute left-3.5 h-4 w-4 text-zinc-500" />
@@ -350,6 +351,24 @@ export default function MenuList({ initialItems, initialTotal, categories }: Men
             setPage(1);
           }}
           options={availableOptions}
+        />
+
+        {/* Sorting Dropdown */}
+        <Select
+          value={sortBy}
+          onValueChange={(val) => {
+            setSortBy(val);
+            setPage(1);
+          }}
+          options={[
+            { value: "createdAt-desc", label: "Sort: Newest" },
+            { value: "price-asc", label: "Sort: Price (Low to High)" },
+            { value: "price-desc", label: "Sort: Price (High to Low)" },
+            { value: "name-asc", label: "Sort: Name (A-Z)" },
+            { value: "name-desc", label: "Sort: Name (Z-A)" },
+            { value: "prepTime-asc", label: "Sort: Prep Time" },
+            { value: "discount-desc", label: "Sort: Big Discounts" },
+          ]}
         />
       </div>
 

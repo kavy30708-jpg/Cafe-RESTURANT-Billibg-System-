@@ -1,0 +1,118 @@
+{
+    "name": "restromind/restromind-laravel",
+    "type": "project",
+    "description": "RestroMind AI - Smart Restaurant Management SaaS (Laravel 12 + Livewire + AI Engine)",
+    "keywords": ["laravel", "framework", "restaurant", "pos", "ai", "inventory"],
+    "license": "MIT",
+    "require": {
+        "php": "^8.3",
+        "laravel/framework": "^12.0",
+        "laravel/tinker": "^2.10",
+        "livewire/livewire": "^3.5",
+        "openai-php/laravel": "^0.10"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/",
+            "Illuminate\\Support\\": [
+                "vendor/laravel/framework/src/Illuminate/Support/",
+                "vendor/laravel/framework/src/Illuminate/Macroable/",
+                "vendor/laravel/framework/src/Illuminate/Collections/",
+                "vendor/laravel/framework/src/Illuminate/Conditionable/"
+            ],
+            "Illuminate\\": "vendor/laravel/framework/src/Illuminate/",
+            "Fruitcake\\Cors\\": "vendor/fruitcake/php-cors/src/",
+            "GuzzleHttp\\": "vendor/guzzlehttp/guzzle/src/",
+            "GuzzleHttp\\Psr7\\": "vendor/guzzlehttp/psr7/src/",
+            "GuzzleHttp\\Promise\\": "vendor/guzzlehttp/promises/src/",
+            "GuzzleHttp\\UriTemplate\\": "vendor/guzzlehttp/uri-template/src/",
+            "Psr\\Http\\Client\\": "vendor/psr/http-client/src/",
+            "Psr\\Http\\Message\\": "vendor/psr/http-message/src/",
+            "Laravel\\SerializableClosure\\": "vendor/laravel/serializable-closure/src/",
+            "Laravel\\Prompts\\": "vendor/laravel/prompts/src/",
+            "Termwind\\": "vendor/nunomaduro/termwind/src/",
+            "Livewire\\": "vendor/livewire/livewire/src/",
+            "Dotenv\\": "vendor/vlucas/phpdotenv/src/",
+            "PhpOption\\": "vendor/phpoption/phpoption/src/PhpOption/",
+            "GrahamCampbell\\ResultType\\": "vendor/graham-campbell/result-type/src/",
+            "Doctrine\\Common\\Lexer\\": "vendor/doctrine/lexer/src/",
+            "Egulias\\EmailValidator\\": "vendor/egulias/email-validator/src/",
+            "voku\\helper\\": "vendor/voku/portable-ascii/src/voku/helper/",
+            "Symfony\\Polyfill\\Intl\\Normalizer\\": "vendor/symfony/polyfill-intl-normalizer/",
+            "Symfony\\Polyfill\\Intl\\Grapheme\\": "vendor/symfony/polyfill-intl-grapheme/",
+            "Symfony\\Polyfill\\Mbstring\\": "vendor/symfony/polyfill-mbstring/",
+            "Symfony\\Polyfill\\Ctype\\": "vendor/symfony/polyfill-ctype/",
+            "Symfony\\Component\\HttpFoundation\\": "vendor/symfony/http-foundation/",
+            "Symfony\\Component\\HttpKernel\\": "vendor/symfony/http-kernel/",
+            "Symfony\\Component\\Routing\\": "vendor/symfony/routing/",
+            "Symfony\\Component\\Console\\": "vendor/symfony/console/",
+            "Symfony\\Component\\EventDispatcher\\": "vendor/symfony/event-dispatcher/",
+            "Symfony\\Component\\Process\\": "vendor/symfony/process/",
+            "Symfony\\Component\\VarDumper\\": "vendor/symfony/var-dumper/",
+            "Symfony\\Component\\Finder\\": "vendor/symfony/finder/",
+            "Symfony\\Component\\String\\": "vendor/symfony/string/",
+            "Symfony\\Component\\Mime\\": "vendor/symfony/mime/",
+            "Symfony\\Component\\Clock\\": "vendor/symfony/clock/",
+            "Symfony\\Contracts\\EventDispatcher\\": "vendor/symfony/event-dispatcher-contracts/",
+            "Symfony\\Contracts\\Service\\": "vendor/symfony/service-contracts/",
+            "Symfony\\Component\\ErrorHandler\\": "vendor/symfony/error-handler/",
+            "Symfony\\Component\\Translation\\": "vendor/symfony/translation/",
+            "Symfony\\Contracts\\Translation\\": "vendor/symfony/translation-contracts/",
+            "Psr\\Clock\\": "vendor/psr/clock/src/",
+            "Psr\\Container\\": "vendor/psr/container/src/",
+            "Psr\\Log\\": "vendor/psr/log/src/",
+            "Psr\\EventDispatcher\\": "vendor/psr/event-dispatcher/src/",
+            "Psr\\SimpleCache\\": "vendor/psr/simple-cache/src/",
+            "Brick\\Math\\": "vendor/brick/math/src/",
+            "Ramsey\\Uuid\\": "vendor/ramsey/uuid/src/",
+            "Ramsey\\Collection\\": "vendor/ramsey/collection/src/",
+            "Doctrine\\Inflector\\": "vendor/doctrine/inflector/lib/Doctrine/Inflector/",
+            "Monolog\\": "vendor/monolog/monolog/src/Monolog/",
+            "Carbon\\": "vendor/nesbot/carbon/src/Carbon/",
+            "League\\Flysystem\\": "vendor/league/flysystem/src/",
+            "League\\MimeTypeDetection\\": "vendor/league/mime-type-detection/src/",
+            "League\\CommonMark\\": "vendor/league/commonmark/src/",
+            "League\\Config\\": "vendor/league/config/src/",
+            "Nette\\Schema\\": "vendor/nette/schema/src/Schema/",
+            "Nette\\Utils\\": "vendor/nette/utils/src/Utils/",
+            "Dflydev\\DotAccessData\\": "vendor/dflydev/dot-access-data/src/",
+            "Egulias\\EmailValidator\\": "vendor/egulias/email-validator/src/"
+        },
+        "files": [
+            "vendor/nunomaduro/termwind/src/Functions.php",
+            "vendor/symfony/polyfill-intl-normalizer/bootstrap.php",
+            "vendor/symfony/polyfill-intl-grapheme/bootstrap.php",
+            "vendor/symfony/polyfill-mbstring/bootstrap.php",
+            "vendor/symfony/polyfill-ctype/bootstrap.php",
+            "vendor/laravel/framework/src/Illuminate/Filesystem/functions.php",
+            "vendor/laravel/framework/src/Illuminate/Foundation/helpers.php",
+            "vendor/laravel/framework/src/Illuminate/Support/helpers.php",
+            "vendor/laravel/framework/src/Illuminate/Support/functions.php",
+            "vendor/laravel/framework/src/Illuminate/Collections/helpers.php",
+            "vendor/laravel/framework/src/Illuminate/Collections/functions.php",
+            "vendor/guzzlehttp/guzzle/src/functions_include.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi"
+        ]
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "disable-tls": true,
+        "secure-http": false
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

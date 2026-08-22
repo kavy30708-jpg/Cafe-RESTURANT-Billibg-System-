@@ -1,5 +1,5 @@
 import React from "react";
-import { getBranches, getBranchManagers } from "@/lib/actions/branch";
+import { getBranches, getBranchManagers } from "@/lib/validations/actions/branch";
 import { getActiveRestaurant } from "@/lib/restaurant";
 import { redirect } from "next/navigation";
 import BranchList from "./branch-list";
@@ -12,7 +12,7 @@ export default async function BranchesPage() {
   }
 
   const [{ branches, total }, managers] = await Promise.all([
-    getBranches("", 1, 5, restaurant),
+    getBranches("", "all", 1, 5, "createdAt-desc", restaurant),
     getBranchManagers(restaurant),
   ]);
 

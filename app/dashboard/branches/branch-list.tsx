@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect, useTransition } from "react";
-import { getBranches, createBranch, updateBranch, deleteBranch, toggleBranchStatus } from "@/lib/actions/branch";
+import { getBranches, createBranch, updateBranch, deleteBranch, toggleBranchStatus } from "@/lib/validations/actions/branch";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -43,6 +43,8 @@ export default function BranchList({ initialBranches, initialTotal, managers }: 
   const [branches, setBranches] = useState<Branch[]>(initialBranches);
   const [total, setTotal] = useState(initialTotal);
   const [search, setSearch] = useState("");
+  const [filterActive, setFilterActive] = useState("all");
+  const [sortBy, setSortBy] = useState("createdAt-desc");
   const [page, setPage] = useState(1);
   const limit = 5;
 
@@ -68,14 +70,14 @@ export default function BranchList({ initialBranches, initialTotal, managers }: 
   useEffect(() => {
     const delayDebounceFn = setTimeout(() => {
       startTransition(async () => {
-        const res = await getBranches(search, page, limit);
+        const res = await getBranches(search, filterActive, page, limit, sortBy);
         setBranches(res.branches as any);
         setTotal(res.total);
       });
     }, 300);
 
     return () => clearTimeout(delayDebounceFn);
-  }, [search, page]);
+  }, [search, filterActive, page, sortBy]);
 
   const handleOpenCreate = () => {
     setSelectedBranch(null);
@@ -146,7 +148,7 @@ export default function BranchList({ initialBranches, initialTotal, managers }: 
     } else {
       toast.success(res.message || "Branch configuration saved.");
       setIsModalOpen(false);
-      const updated = await getBranches(search, page, limit);
+      const updated = await getBranches(search, filterActive, page, limit, sortBy);
       setBranches(updated.branches as any);
       setTotal(updated.total);
     }
@@ -166,16 +168,16 @@ export default function BranchList({ initialBranches, initialTotal, managers }: 
       toast.success(res.message);
       const nextPage = page > 1 && branches.length === 1 ? page - 1 : page;
       setPage(nextPage);
-      const updated = await getBranches(search, nextPage, limit);
+      const updated = await getBranches(search, filterActive, nextPage, limit, sortBy);
       setBranches(updated.branches as any);
       setTotal(updated.total);
     }
   };
 
-  const managerOptions = [
+  const managerOptions = React.useMemo(() => [
     { value: "", label: "Unassigned Manager" },
     ...managers.map((m) => ({ value: m.id, label: `${m.fullName} (${m.email})` })),
-  ];
+  ], [managers]);
 
   const totalPages = Math.ceil(total / limit) || 1;
 
@@ -200,16 +202,48 @@ export default function BranchList({ initialBranches, initialTotal, managers }: 
       </div>
 
       {/* Filters */}
-      <div className="flex items-center w-full max-w-md relative glass-input rounded-xl border border-white/5 bg-zinc-900/50">
-        <Search className="absolute left-3.5 h-4 w-4 text-zinc-500" />
-        <Input
-          placeholder="Search branch code, address, contacts..."
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
+        {/* Search */}
+        <div className="flex items-center relative glass-input rounded-xl border border-white/5 bg-zinc-900/50">
+          <Search className="absolute left-3.5 h-4 w-4 text-zinc-500" />
+          <Input
+            placeholder="Search branch name, city, address..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            className="pl-10 bg-transparent border-none text-white focus-visible:ring-0 focus-visible:ring-offset-0 placeholder-zinc-600 w-full text-xs h-10"
+          />
+        </div>
+
+        {/* Status Filter */}
+        <Select
+          value={filterActive}
+          onValueChange={(val) => {
+            setFilterActive(val);
             setPage(1);
           }}
-          className="pl-10 bg-transparent border-none text-white focus-visible:ring-0 focus-visible:ring-offset-0 placeholder-zinc-600 w-full text-xs h-10"
+          options={[
+            { value: "all", label: "All Statuses" },
+            { value: "true", label: "Active Outlets" },
+            { value: "false", label: "Inactive Outlets" },
+          ]}
+        />
+
+        {/* Sort Dropdown */}
+        <Select
+          value={sortBy}
+          onValueChange={(val) => {
+            setSortBy(val);
+            setPage(1);
+          }}
+          options={[
+            { value: "createdAt-desc", label: "Sort: Newest" },
+            { value: "name-asc", label: "Sort: Name (A-Z)" },
+            { value: "name-desc", label: "Sort: Name (Z-A)" },
+            { value: "city-asc", label: "Sort: City (A-Z)" },
+          ]}
         />
       </div>
 

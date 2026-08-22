@@ -1,6 +1,6 @@
 import React from "react";
-import { getMenuItems } from "@/lib/actions/menu";
-import { getCategories } from "@/lib/actions/category";
+import { getMenuItems } from "@/lib/validations/actions/menu";
+import { getCategories } from "@/lib/validations/actions/category";
 import { getActiveRestaurant } from "@/lib/restaurant";
 import { redirect } from "next/navigation";
 import MenuList from "./menu-list";
@@ -12,9 +12,9 @@ export default async function MenuPage() {
     redirect("/auth/login");
   }
 
-  const [{ menuItems, total }, categories] = await Promise.all([
-    getMenuItems("", "all", "all", "all", 1, 6, restaurant),
-    getCategories("", restaurant),
+  const [{ menuItems, total }, categoriesData] = await Promise.all([
+    getMenuItems("", "all", "all", "all", 1, 6, "createdAt-desc", restaurant),
+    getCategories("", "all", 1, 100, "createdAt-desc", restaurant),
   ]);
 
   return (
@@ -22,7 +22,7 @@ export default async function MenuPage() {
       <MenuList
         initialItems={menuItems as any}
         initialTotal={total}
-        categories={categories as any}
+        categories={(categoriesData?.categories || []) as any}
       />
     </div>
   );
